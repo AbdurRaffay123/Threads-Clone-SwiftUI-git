@@ -1,0 +1,62 @@
+//
+//  CurrentUserProfileViewModel.swift
+//  ThreadsAppClone
+//
+//  Created by Dev on 28/08/2025.
+//
+
+import SwiftUI
+
+struct CurrentUserProfileView: View {
+    
+    @State private var showEditProfile = false
+    @StateObject var viewModel = CurrentUserProfileViewModel()
+    private var currentUser: User?{
+        return viewModel.currentUser
+    }
+    
+    var body: some View {
+        NavigationStack{
+            ScrollView(showsIndicators: false){
+                VStack {
+                    HStack(alignment: .top){
+                        ProfileHeaderView(user: currentUser)
+                    }
+                    Button{
+                        showEditProfile.toggle()
+                    } label: {
+                        Text("Edit Profile").font(.subheadline)
+                            .fontWeight(.semibold).foregroundColor(.black)
+                            .frame(width: 352, height: 32).background(.white)
+                            .cornerRadius(8)
+                            .overlay{
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(Color(.systemGray6), lineWidth: 1)
+                            }
+                    }.padding(.vertical)
+                    
+                    //user content  list view
+                    if let user = currentUser {
+                        UserContentListView(user: user)
+                    }
+                }
+            }.sheet(isPresented: $showEditProfile, content: {
+                EditProfileView().environmentObject(viewModel)
+            })
+            .toolbar{
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button{
+                        AuthService.shared.signOut()
+                    } label:{
+                        Image(systemName: "line.3.horizontal").foregroundColor(.black)
+                    }
+                }
+            }.padding(.horizontal)
+        }
+    }
+}
+
+
+#Preview {
+    CurrentUserProfileView()
+}
